@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Murder Night Scoreboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6ebec;--card:#fbfcfc;--ink:#14262e;--mute:#546a72;--line:#c5d0d3;--blood:#a5133c;--gold:#86610c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d26;--card:#172a35;--ink:#e7eff1;--mute:#97adb5;--line:#2c4552;--blood:#ff6c8a;--gold:#e5b956;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d26;--card:#172a35;--ink:#e7eff1;--mute:#97adb5;--line:#2c4552;--blood:#ff6c8a;--gold:#e5b956;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font:700 clamp(2.4rem,10vw,3.8rem)/1 "Grenze Gotisch",serif;margin:8px 0;color:var(--blood)}
+h2{font:700 1.7rem "Grenze Gotisch",serif;margin:22px 0 8px}
+p{color:var(--mute);margin:6px 0}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+button{cursor:pointer}
+nav button{flex:1;border:0;background:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 2px}
+nav button[aria-selected=true]{border-color:var(--blood);font-weight:700}
+.row{display:grid;grid-template-columns:2rem 1fr auto;gap:8px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.row strong{font-size:1.2rem}.rank{font:700 1.8rem "Grenze Gotisch",serif;color:var(--gold)}
+.big{font-size:1.5rem;font-weight:700;text-align:right}
+.t{display:inline-flex;gap:3px;height:18px;margin:4px 9px 0 3px;position:relative}
+.t b{width:2px;background:var(--gold)}
+.five:after{content:"";position:absolute;left:-3px;right:-3px;top:8px;height:2px;background:var(--gold);transform:rotate(-24deg)}
+.pl{display:grid;grid-template-columns:1fr 9rem 5rem;gap:8px;align-items:center;margin:6px 0}
+.pl span{overflow:hidden;text-overflow:ellipsis}
+.pair{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pair>*{flex:1}
+.on,.go{background:var(--blood);border-color:var(--blood);color:var(--bg);font-weight:700}
+.go{width:100%;padding:12px}
+.scroll{overflow-x:auto;background:var(--card);border-radius:6px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.awards div{background:var(--card);border-left:4px solid var(--gold);padding:10px}
+.awards small{display:block;color:var(--mute)}
+.bar{height:14px;background:var(--gold);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blood)}
+#msg{min-height:1.4em;color:var(--gold);font-weight:700}
+input.name{width:100%;margin:4px 0}
+[hidden]{display:none!important}
+
+:root{--glow:rgba(165,19,60,.16)}@media(prefers-color-scheme:dark){:root{--glow:rgba(150,60,170,.38)}}
+body{background:radial-gradient(100% 420px at 50% 0,var(--glow),transparent) no-repeat,var(--bg);min-height:100vh;padding-bottom:50px}
+header{text-align:center;padding-top:14px}
+header:before{content:"";display:block;width:60px;height:60px;margin:auto;border-radius:50%;box-shadow:inset -17px -7px 0 var(--gold);filter:drop-shadow(0 0 14px var(--gold))}
+header:after{content:"";display:block;height:12px;margin:12px 0;transform:rotate(-1.2deg);background:repeating-linear-gradient(-45deg,#f2c230 0 16px,#151515 16px 32px)}
+h1{font-size:clamp(2.8rem,13vw,5rem);text-shadow:0 4px 28px var(--glow);overflow-wrap:anywhere}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+nav button{border:0;border-radius:10px;font-size:.95rem}
+nav button[aria-selected=true]{background:var(--blood);color:var(--bg)}
+.champ{text-align:center;margin:18px 0;padding:20px;font-size:2rem;border:2px solid var(--gold);border-radius:20px;background:radial-gradient(circle at 50% 0,var(--glow),var(--card) 75%);box-shadow:0 0 34px var(--glow)}
+.champ strong{display:block;font:700 clamp(2.2rem,9vw,3.4rem)/1.1 "Grenze Gotisch",serif;color:var(--gold);overflow-wrap:anywhere}
+.champ strong+*{font-size:1rem}
+.row,.pl,.awards div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.awards div{border-left:4px solid var(--gold);margin:0}.awards strong{font:700 1.5rem "Grenze Gotisch",serif}
+.go{border-radius:12px;font-size:1.25rem}
+label{color:var(--mute)}
+#msg{position:fixed;bottom:0;left:0;right:0;z-index:9;text-align:center;background:var(--gold);color:var(--bg);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#msg:empty{display:none}
+</style></head><body><main>
+<header><h1 id="title"></h1></header>
+<div id="msg" role="status"></div>
+<nav role="tablist"><button data-tab="board">Board</button><button data-tab="log">Log game</button><button data-tab="stats">Stats</button><button data-tab="history">History</button><button data-tab="names">Customize</button></nav>
+
+<section id="board"></section>
+<section id="log" hidden>
+<h2>Who was who?</h2><p>Set each role and tick anyone who died.</p>
+<div id="roles"></div>
+<h2>Who won?</h2>
+<div class="pair"><button data-win="t">Town won</button><button data-win="m">Murderer won</button></div>
+<div class="pair"><select id="solved" aria-label="Who solved it"></select><select id="mvp" aria-label="MVP"></select></div>
+<button class="go" id="save">Save game</button>
+</section>
+<section id="stats" hidden></section>
+<section id="history" hidden></section>
+<section id="names" hidden><h2>Make it yours</h2><div id="inputs"></div>
+<h2>Backup</h2><p>Scores are saved in this browser only. Restoring a backup replaces what’s here.</p>
+<div class="pair"><button id="export">Download backup</button><label>Restore backup <input type="file" id="import" accept=".json"></label></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// EDIT THESE: the names every visitor sees by default
+const CONFIG={
+ title:'Murder Night',
+ players:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6','Player 7'],
+ roles:{i:'Innocent',d:'Detective',m:'Murderer',t:'Town'}
+};
+const BASE=CONFIG.players,ROLE={x:'Sat out'},KEY='murder-night';
+let names=[],title='',edits={},games=[],win='',pending='';
+const def=k=>k==='title'?CONFIG.title:k[0]==='p'?BASE[k.slice(1)]:CONFIG.roles[k[1]];
+const get=k=>edits[k]||def(k);
+function apply(){title=get('title');names=BASE.map((n,i)=>get('p'+i));for(const k of 'idmt')ROLE[k]=get('r'+k)}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=t=>$('#msg').textContent=t;
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+
+$('#roles').innerHTML=BASE.map((n,i)=>`<div class="pl"><span></span><select id="r${i}" aria-label="Role">${[...'idmx'].map(k=>`<option value="${k}"></option>`).join('')}</select><label><input type="checkbox" id="d${i}"> Died</label></div>`).join('');
+const LABEL={title:'Game name',ri:'Regular role',rd:'Detective role',rm:'Killer role',rt:'Good team'};
+$('#inputs').innerHTML=['title',...BASE.map((n,i)=>'p'+i),'ri','rd','rm','rt'].map(k=>`<label>${LABEL[k]||'Player '+(+k.slice(1)+1)}<input class="name" maxlength="24" data-k="${k}"></label>`).join('');
+
+function tally(n){let h='';for(;n>0;n-=5)h+=`<i class="t${n>=5?' five':''}">${'<b></b>'.repeat(Math.min(n,4))}</i>`;return h}
+function calc(){
+ const s=names.map((n,i)=>({n:esc(n),g:0,w:0,ig:0,iw:0,dg:0,dw:0,mg:0,mw:0,died:0,kills:0,mvp:0,solved:0,streak:0,best:0}));
+ [...games].sort((a,b)=>a.t-b.t).forEach(g=>{
+  const killed=g.p.filter(x=>x.r!=='m'&&x.d).length;
+  g.p.forEach((x,i)=>{const p=s[i],r=x.r;if(!p||!['i','d','m'].includes(r))return;
+   p.g++;p[r+'g']++;
+   if((r==='m')===(g.win==='m')){p.w++;p[r+'w']++;p.best=Math.max(p.best,++p.streak)}else p.streak=0;
+   if(x.d)p.died++;if(r==='m')p.kills+=killed});
+  if(s[g.mvp])s[g.mvp].mvp++;if(s[g.solved])s[g.solved].solved++;
+ });
+ return s;
+}
+function award(s,title,val,show){
+ const top=Math.max(...s.map(val));
+ return `<div><small>${title}</small><strong>${top>0?s.filter(p=>val(p)===top).map(p=>p.n).join(', '):'Unclaimed'}</strong>${top>0?`<small>${show(top)}</small>`:''}</div>`;
+}
+function render(){
+ $('#title').textContent=document.title=title;
+ $$('#roles option').forEach(o=>o.textContent=ROLE[o.value]);
+ $$('[data-win]').forEach(b=>b.textContent=ROLE[b.dataset.win]+' won');
+ const R={};for(const k in ROLE)R[k]=esc(ROLE[k]);
+ const s=calc(),rank=[...s].sort((a,b)=>b.w-a.w||b.w/(b.g||1)-a.w/(a.g||1));
+ const m=games.filter(g=>g.win==='m').length;
+ const top=rank[0],lead=rank.filter(p=>p.w&&p.w===top.w&&pct(p.w,p.g)===pct(top.w,top.g));
+ $('#board').innerHTML=(lead.length?`<div class="champ">👑<strong>${lead.map(p=>p.n).join(' &amp; ')}</strong><div>Leading with ${top.w} ${top.w===1?'win':'wins'}</div></div>`:'')+(games.length?'':'<p>No games yet. Name your players, then log the first one.</p>')+rank.map((p,i)=>`<div class="row"><span class="rank">${1+rank.findIndex(q=>q.w===p.w&&pct(q.w,q.g)===pct(p.w,p.g))}</span><div><strong>${p.n}</strong><br>${tally(p.w)}</div><div class="big">${p.w} ${p.w===1?'win':'wins'}<p>${pct(p.w,p.g)} of ${p.g}</p></div></div>`).join('')
+ +`<h2>${R.t} vs ${R.m}</h2><p>${games.length} games: ${R.t} ${games.length-m}, ${R.m} ${m}</p>${games.length?`<div class="bar"><i style="width:${pct(m,games.length)}"></i></div>`:''}`;
+ const cols=[['Wins',p=>p.w],['Games',p=>p.g],['Win %',p=>pct(p.w,p.g)],[R.i,p=>p.iw+'/'+p.ig],[R.d,p=>p.dw+'/'+p.dg],[R.m,p=>p.mw+'/'+p.mg],['Kills',p=>p.kills],['Deaths',p=>p.died],['Survival',p=>pct(p.g-p.died,p.g)],['Solved',p=>p.solved],['MVPs',p=>p.mvp],['Streak',p=>p.streak],['Best streak',p=>p.best]];
+ $('#stats').innerHTML='<h2>Awards</h2><div class="awards">'
+ +award(s,'Deadliest killer',p=>p.kills,v=>v+' kills')
+ +award(s,'Best liar',p=>p.mg?p.mw/p.mg:0,v=>Math.round(v*100)+'% won as '+R.m)
+ +award(s,'Sharpest sleuth',p=>p.solved,v=>v+' solved')
+ +award(s,'Hardest to kill',p=>p.g?(p.g-p.died)/p.g:0,v=>Math.round(v*100)+'% survival')
+ +award(s,'Walking target',p=>p.died,v=>v+' deaths')
+ +award(s,'On a hot streak',p=>p.streak,v=>v+' in a row')
+ +award(s,'Crowd favorite',p=>p.mvp,v=>v+' MVPs')
+ +'</div><h2>Every number</h2><p>Role columns show wins/games. Swipe sideways for more.</p><div class="scroll"><table><tr><th>Player</th>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>'+s.map(p=>`<tr><td>${p.n}</td>${cols.map(c=>`<td>${c[1](p)}</td>`).join('')}</tr>`).join('')+'</table></div>';
+ $('#history').innerHTML='<h2>Past games</h2>'+([...games].sort((a,b)=>b.t-a.t).map(g=>`<div class="pair"><p><b>${g.win==='m'?R.m:R.t} won</b>, ${new Date(+g.t).toLocaleDateString()}<br>${R.m}: ${s.filter((p,i)=>g.p[i]&&g.p[i].r==='m').map(p=>p.n).join(', ')}</p><button style="flex:0" data-del="${esc(g.id)}">${pending===g.id?'Confirm delete':'Delete'}</button></div>`).join('')||'<p>Saved games will show here.</p>');
+ $$('.pl span').forEach((e,i)=>e.textContent=names[i]);
+ for(const [id,label] of [['solved','Solved by'],['mvp','MVP']]){const e=$('#'+id),v=e.value;e.innerHTML=`<option value="">${label}: nobody</option>`+s.map((p,i)=>`<option value="${i}">${label}: ${p.n}</option>`).join('');e.value=v}
+ $$('.name').forEach(e=>{if(e!==document.activeElement)e.value=get(e.dataset.k)});
+}
+function tab(id){$$('section').forEach(e=>e.hidden=e.id!==id);$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({edits,games}));return true}catch(e){say('This browser is blocking saving.');return false}}
+function load(v){edits=v.edits||{};games=(v.games||[]).filter(g=>g&&Array.isArray(g.p)&&g.p.every(Boolean));apply()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){tab(d.tab);say('')}
+ if(d.win){win=d.win;$$('[data-win]').forEach(x=>x.classList.toggle('on',x===b))}
+ if(d.del){
+  if(pending!==d.del){pending=d.del;return render()}
+  games=games.filter(g=>g.id!==d.del);if(save())say('Game deleted.');render();
+ }
+ if(b.id==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({edits,games})],{type:'application/json'}));a.download='scoreboard-backup.json';a.click()}
+ if(b.id==='save'){
+  const p=BASE.map((n,i)=>({r:$('#r'+i).value,d:$('#d'+i).checked&&$('#r'+i).value!=='x'}));
+  if(!p.some(x=>x.r==='m'))return say('Pick who was '+ROLE.m+' first.');
+  if(!win)return say('Pick who won first.');
+  const t=Date.now();
+  games.push({id:'g'+t,t,p,win,solved:$('#solved').value,mvp:$('#mvp').value});
+  win='';BASE.forEach((n,i)=>{$('#r'+i).value='i';$('#d'+i).checked=false});
+  $('#solved').value=$('#mvp').value='';$$('[data-win]').forEach(x=>x.classList.remove('on'));
+  if(save())say('Game saved.');tab('board');render();scrollTo(0,0);
+ }
+});
+$('#inputs').addEventListener('change',e=>{edits[e.target.dataset.k]=e.target.value.trim();apply();if(save())say('Saved.');render()});
+$('#import').addEventListener('change',async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.games))throw 0;load(v);render();if(save())say('Backup restored.')}catch(x){say('That file isn’t a scoreboard backup.')}e.target.value=''});
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)load(v)}catch(e){}
+apply();tab('board');render();
+</script></body></html>
